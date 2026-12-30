@@ -292,7 +292,10 @@ function parseBoardPosts(markdown, boardId) {
         continue;
       }
 
-      const title = line.slice(linkOpen + 1, linkClose).replace(/_/g, '');
+      const title = line.slice(linkOpen + 1, linkClose)
+        // Reader가 "\[KB Pay\]"처럼 붙이는 Markdown 이스케이프를 푼다.
+        .replace(/\\([!-/:-@[-`{-~])/g, '$1')
+        .replace(/_/g, '');
       posts.push({
         boardId: targetBoardId,
         postNo,

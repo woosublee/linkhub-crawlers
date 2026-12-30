@@ -914,3 +914,17 @@ test('첫 페이지 실패는 던지고, 이후 페이지 실패는 모은 글�
   assert.equal(result.pagesRead, 1);
   assert.match(result.error.message, /503/);
 });
+
+test('parseBoardPosts는 Reader가 이스케이프한 제목의 대괄호를 원래대로 되돌린다', () => {
+  const { selectQuizPosts } = require('../crawlers/quiz/crawler');
+  const url = 'https://www.ppomppu.co.kr/zboard/view.php?id=coupon&page=1&divpage=21&no=122503';
+  const posts = reader.parseBoardPosts(
+    `122503![Image 1: 이미지](https://cdn2.ppomppu.co.kr/images/icon_04.png)[_\\[KB Pay\\]_ 오늘의 퀴즈 12/30일자 정답](${url})2`,
+    'coupon',
+  );
+
+  assert.deepEqual(posts, [
+    { boardId: 'coupon', postNo: '122503', title: '[KB Pay] 오늘의 퀴즈 12/30일자 정답', url },
+  ]);
+  assert.equal(selectQuizPosts(posts).length, 1);
+});
